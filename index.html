@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snow Forecast</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Snow Forecast</h1>
+    <p class="sub">Colorado · Idaho · California, averaged across 4 weather models · <span id="updated">Loading…</span></p>
+  </header>
+
+  <section id="powder" class="powder">Checking for powder…</section>
+
+  <main id="resorts"></main>
+
+  <p class="footnote">
+    Shade high = forecast air temperature. Sun high = a rough estimate of how warm it feels in direct sun
+    (air temp + 0.025 × solar radiation). Data: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
+    (NOAA GFS, ECMWF, DWD ICON, Environment Canada GEM).
+  </p>
+
+  <dialog id="detail">
+    <div class="detail-head">
+      <h2 id="d-name"></h2>
+      <button id="d-close" class="close" aria-label="Close">×</button>
+    </div>
+    <p id="d-elev" class="elev"></p>
+    <a id="d-cams" class="cams" target="_blank" rel="noopener">View webcams ↗</a>
+
+    <h3>Snow Summary</h3>
+    <div id="d-summary" class="panel ss"></div>
+
+    <h3>Powder Quality</h3>
+    <div id="d-quality" class="panel pq"></div>
+    <p class="note">Rated on fresh snow in the 24 hours before 9am, noon and 3pm: Okay under 3", Good 3–6", Excellent 6"+.</p>
+
+    <h3>10-Day Forecast</h3>
+    <table id="d-table"></table>
+
+    <h3>Snow Depth</h3>
+    <div class="chart-box"><canvas id="d-chart"></canvas></div>
+    <p class="note">Daily snow = 6pm the night before to 6pm that day. Snow depth is the models' estimate, not the resort's reported base. Models used: <span id="d-models"></span>.</p>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

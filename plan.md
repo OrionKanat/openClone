@@ -1,0 +1,100 @@
+# Ski Forecast App — Plan
+
+A small ski forecast web page in the style of OpenSnow. It covers resorts in **Colorado, Idaho and California**.
+Keep it simple: three static files, no build step, no backend, no API keys.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page layout: header, powder monitor, resort grid, resort detail panel |
+| `style.css` | Styling |
+| `app.js` | Resort list, data fetching, model averaging, rendering, chart |
+
+The only outside library is Chart.js 4.4.1 from cdnjs, used for the snow chart.
+
+## Data source: averaging several weather services
+
+[Open-Meteo](https://open-meteo.com) is free, needs no key, and lets a browser call it directly.
+One request can fetch forecasts from several weather services' models at once:
+
+| Model | Service |
+|---|---|
+| `gfs_seamless` | NOAA (USA) |
+| `ecmwf_ifs025` | ECMWF (Europe) |
+| `icon_seamless` | DWD (Germany) |
+| `gem_seamless` | Environment Canada |
+
+- **One request** fetches every resort (comma-separated lat/lon/elevation), with `forecast_days=10`, `past_days=1` and `timezone=auto`.
+- Hourly variables: `temperature_2m` (°F), `shortwave_radiation` (W/m²), `snowfall` (in), `rain` (in), `snow_depth` (ft, converted to in).
+- Not every model reaches 10 days: DWD ICON stops at about 7.5 days. Later days average the models that do reach them.
+- **Averaging:** for each hour, take the mean of the models that returned a value (nulls are skipped).
+  The detail view lists the models used.
+- The `elevation` sent for each resort is its mid-mountain height, so temperatures are for that height, not the valley floor.
+
+## Features
+
+### 1. Daily highs in sun and shade (shown large on every resort card)
+- **Shade high** = the day's highest hourly air temperature, averaged across the models. Air temperature is measured in shade, so this is the shade reading.
+- **Sun high** = the day's highest hourly value of `air temp + 0.025 × solar radiation`.
+  That adds about 12 °F at 500 W/m² of sun. **This is a rough estimate**, and the page says so.
+- Cards show today's numbers. The detail panel shows all 7 days.
+
+### 2. Snow forecast display (laid out like OpenSnow's Snow Summary)
+Forecast length is **10 days** (today plus 9), and one extra past day is fetched for the "last 24 hours" numbers.
+
+**Snow Summary strip** (detail panel):
+- On the left, a **Last 24 Hours** box with one big number: modeled snowfall over the past 24 hours, labeled "Modeled". OpenSnow shows the resort's reported number here, which isn't available for free.
+- Then **10 daily bars**, with the whole-inch amount above each bar and the weekday letter and date below. Weekends are bold.
+- A day's amount is **6pm the night before to 6pm that day**, which is OpenSnow's rule: overnight snow plus daytime snow, i.e. what you'd ski that day.
+- **Bar colors:** blue is under 6", orange is 6"+, purple is a rain/snow mix (at least 0.05" of rain in the same window, making up 20%+ of the total water, with snow counted at 10:1), and a thin gray line is 0".
+- Above the bars, bracket headers for **Next 1-5 Days** and **Next 6-10 Days**, each with its total (the sum of the shown daily amounts).
+
+**Powder Quality chart** (under the strip):
+- Three thin bars per day, for 9am, noon and 3pm, fading toward the bottom.
+- The rating is a simple stand-in for OpenSnow's own formula. It is based only on the fresh snow in the 24 hours before each time:
+  - under 3" → **Okay** (gray, bottom band);
+  - 3–6" → **Good** (blue, middle band);
+  - 6"+ → **Excellent** (orange, top band).
+- Bar height rises within each band as snow increases. Dashed lines separate the bands, and there's a legend on the left.
+
+**Snow depth:** a small Chart.js line chart of modeled snow depth at the end of each day. The page notes that this is the models' estimate, not the resort's reported base.
+
+No OpenSnow name, logo or branding is used.
+
+### 3. Powder day monitor
+- A banner at the top lists every resort expecting **6 inches or more of new snow in the next 24 hours** (model average).
+- Those resort cards are highlighted and get a "POWDER" badge.
+- The 10-day table also highlights any single day with 6"+.
+- If no resort qualifies, the banner says so.
+
+### 4. Clicking a resort opens its details and webcams
+- Clicking a card opens a detail panel with the Snow Summary strip, Powder Quality chart, 10-day table, snow depth chart, and a **"View webcams"** button.
+- Most resorts block their cams from being embedded in other sites, so the button opens the resort's official webcam page in a new tab.
+  Embedding them would be complex and unreliable, so the app doesn't try.
+- Every webcam URL is checked before it goes in the list.
+
+## Resorts (approximate coordinates, mid-mountain elevation)
+
+- **Colorado:** Vail, Breckenridge, Keystone, Copper Mountain, Arapahoe Basin, Loveland, Winter Park, Steamboat, Snowmass, Telluride
+- **Idaho:** Sun Valley, Bogus Basin, Brundage, Tamarack, Schweitzer
+- **California:** Palisades Tahoe, Northstar, Kirkwood, Sugar Bowl
+  (Mammoth is left out because no working webcam link could be confirmed. Add it to `RESORTS` in `app.js` once a link is found.)
+
+Cards are grouped by state.
+
+## Out of scope (to keep it simple)
+Accounts, saved favorites, maps, forecaster write-ups, push alerts, a backend, and embedded cam video.
+
+## How to run
+Open `index.html` in a browser. It needs an internet connection for the forecast data and Chart.js.
+
+## Test checklist
+- [x] Page loads, and all 19 resorts show sun and shade highs
+- [x] Averaged values fall between the individual model values (spot-checked Steamboat; hourly and daily snow totals agree)
+- [x] Powder banner and badges show up correctly (live data triggered them for Steamboat, so no threshold change was needed)
+- [x] Clicking a card opens the detail panel and the chart draws
+- [x] Every webcam link opens a working cam page (Steamboat's link was corrected to `/the-mountain/live-cams`)
+- [x] Layout works at phone width (375px, no sideways scrolling)
+- [x] Snow Summary shows 10 days with bracket totals, correct colors (orange 6"+, blue, purple mix, gray line for 0) and bold weekends
+- [x] Powder Quality shows 3 bars per day in the right band; the table, depth chart and Snow Summary agree; no console errors
