@@ -9,7 +9,7 @@ Keep it simple: three static files, no build step, no backend, no API keys.
 |---|---|
 | `index.html` | Page layout: header, powder monitor, resort grid, resort detail panel |
 | `style.css` | Styling |
-| `app.js` | Resort list, data fetching, model averaging, rendering, chart |
+| `app.js` | Resort list (with SNOTEL station and report links), data fetching, model averaging, rendering, chart |
 
 The only outside library is Chart.js 4.4.1 from cdnjs, used for the snow chart.
 
@@ -26,19 +26,36 @@ One request can fetch forecasts from several weather services' models at once:
 | `gem_seamless` | Environment Canada |
 
 - **One request** fetches every resort (comma-separated lat/lon/elevation), with `forecast_days=10`, `past_days=1` and `timezone=auto`.
-- Hourly variables: `temperature_2m` (°F), `shortwave_radiation` (W/m²), `snowfall` (in), `rain` (in), `snow_depth` (ft, converted to in).
+- Hourly variables: `temperature_2m` (°F), `apparent_temperature` (°F), `shortwave_radiation` (W/m²), `snowfall` (in), `rain` (in), `snow_depth` (ft, converted to in).
 - Not every model reaches 10 days: DWD ICON stops at about 7.5 days. Later days average the models that do reach them.
 - **Averaging:** for each hour, take the mean of the models that returned a value (nulls are skipped).
   The detail view lists the models used.
 - The `elevation` sent for each resort is its mid-mountain height, so temperatures are for that height, not the valley floor.
 
+## Data source: measured snow depth (SNOTEL)
+
+Resorts' own reported base numbers can't be loaded by a static page, so the app shows **measured snow depth** from the USDA's
+[SNOTEL](https://www.nrcs.usda.gov/wps/portal/wcc/home/) network of automated mountain snow stations instead.
+It also gives a link to the resort's official snow report.
+
+- API: USDA NRCS AWDB REST (`wcc.sc.egov.usda.gov/awdbRestApi`). It's free, needs no key, and lets browsers call it directly.
+- Each resort is matched by hand to its nearest active SNOTEL station that measures snow depth (`SNWD`).
+  The station ID, name and elevation are stored in `RESORTS`, and matches are checked for distance and elevation.
+- **One request** fetches the last 7 days of daily snow depth for every station. The app shows the most recent value.
+- This request is separate from the forecast, so if SNOTEL is down the forecast still loads and the depth shows "unavailable".
+- **Shown in the detail panel** as "Measured snow depth: 18" at <station> (elev ft, X mi away), <date>".
+  It also appears as a marker on the snow depth chart, so it can be compared with the models.
+- **Official snow report ↗** button next to the webcam button. Every link is checked like the webcam links.
+- The page notes that a station measures one spot, so it won't exactly match the resort's official base.
+
 ## Features
 
-### 1. Daily highs in sun and shade (shown large on every resort card)
-- **Shade high** = the day's highest hourly air temperature, averaged across the models. Air temperature is measured in shade, so this is the shade reading.
+### 1. Daily highs: sun and feels like (shown large on every resort card)
+- **Feels like high** = the day's highest hourly "feels like" temperature (Open-Meteo `apparent_temperature`), averaged across the models.
+  It accounts for wind chill and humidity, so on windy days it is colder than the air temperature. This replaced the earlier "shade high".
 - **Sun high** = the day's highest hourly value of `air temp + 0.025 × solar radiation`.
   That adds about 12 °F at 500 W/m² of sun. **This is a rough estimate**, and the page says so.
-- Cards show today's numbers. The detail panel shows all 7 days.
+- Cards show today's numbers. The detail panel shows all 10 days.
 
 ### 2. Snow forecast display (laid out like OpenSnow's Snow Summary)
 Forecast length is **10 days** (today plus 9), and one extra past day is fetched for the "last 24 hours" numbers.
@@ -103,7 +120,7 @@ Accounts, favorites that sync across devices, maps, forecaster write-ups, push a
 Open `index.html` in a browser. It needs an internet connection for the forecast data and Chart.js.
 
 ## Test checklist
-- [x] Page loads, and all 19 resorts show sun and shade highs
+- [x] Page loads, and all 19 resorts show sun and feels-like highs
 - [x] Averaged values fall between the individual model values (spot-checked Steamboat; hourly and daily snow totals agree)
 - [x] Powder banner and badges show up correctly (live data triggered them for Steamboat, so no threshold change was needed)
 - [x] Clicking a card opens the detail panel and the chart draws
@@ -115,3 +132,7 @@ Open `index.html` in a browser. It needs an internet connection for the forecast
 - [x] Each home card shows the 10-day strip under the resort name
 - [x] Starring a resort moves it to Favorites without opening the detail view; favorites survive a reload; the dropdown holds the rest, starts open with no favorites, and stays closed once closed
 - [x] Phone width still fits with no sideways scrolling
+- [x] Feels-like high falls within the four models' range (Vail: 28°, models 27–31°)
+- [x] All 19 resorts show a measured SNOTEL depth with the station's name, elevation, distance and date, plus a marker on the depth chart
+- [x] If SNOTEL is slow or down, the panel says "Loading" / "Unavailable right now" and the forecast still works
+- [x] All 19 "Official snow report" links open the resort's own report page

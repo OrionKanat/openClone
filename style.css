@@ -10,7 +10,7 @@
   --purple: #9b7fe6;   /* rain/snow mix */
   --gray: #8a8a8a;     /* none / Okay */
   --sun: #ffb347;
-  --shade: #7cc4ff;
+  --feels: #7cc4ff;
 }
 
 * { box-sizing: border-box; }
@@ -75,7 +75,7 @@ details#others > summary {
 .high .num { font-size: 34px; font-weight: 800; line-height: 1; }
 .high .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .high.sun .num { color: var(--sun); }
-.high.shade .num { color: var(--shade); }
+.high.feels .num { color: var(--feels); }
 .snow { font-size: 14px; color: #d0d0d0; }
 
 .footnote { max-width: 1100px; margin: 24px auto 0; font-size: 12px; color: var(--muted); }
@@ -179,7 +179,7 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; }
 td.sun { color: var(--sun); font-weight: 700; }
-td.shade { color: var(--shade); font-weight: 700; }
+td.feels { color: var(--feels); font-weight: 700; }
 tr.powder-day td { background: rgba(242, 107, 29, 0.18); }
 .chart-box { position: relative; height: 200px; }
 
@@ -196,3 +196,14 @@ tr.powder-day td { background: rgba(242, 107, 29, 0.18); }
   .pq-bar { width: 3px; }
   .pq-col { gap: 1px; }
 }
+
+/* Detail panel: links + measured snow depth */
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.links .cams { margin: 0; }
+.measured {
+  display: flex; align-items: center; gap: 14px; margin-top: 12px;
+  background: var(--panel); border-radius: 10px; padding: 12px 14px; font-size: 14px;
+}
+.m-num { font-size: 34px; font-weight: 800; color: var(--orange); min-width: 56px; text-align: center; }
+.m-where { color: var(--muted); font-size: 13px; }
+.m-models { color: #5aa9ff; font-size: 13px; margin-top: 2px; }

@@ -10,30 +10,88 @@ const MODELS = {
   gem_seamless: "Env. Canada GEM",
 };
 
-// elev = mid-mountain elevation in feet. cams = official webcam page.
+// elev = mid-mountain elevation in feet. cams / report = official webcam and snow report pages (all checked).
+// snotel = nearest active SNOTEL station measuring snow depth: [station id, name, elevation ft, miles from resort].
 const RESORTS = [
   // Colorado
-  { name: "Vail", state: "Colorado", lat: 39.6061, lon: -106.3550, elev: 9850, cams: "https://www.vail.com/the-mountain/mountain-conditions/mountain-cams.aspx" },
-  { name: "Breckenridge", state: "Colorado", lat: 39.4808, lon: -106.0667, elev: 11300, cams: "https://www.breckenridge.com/the-mountain/mountain-conditions/mountain-cams.aspx" },
-  { name: "Keystone", state: "Colorado", lat: 39.6045, lon: -105.9440, elev: 10850, cams: "https://www.keystoneresort.com/the-mountain/mountain-conditions/mountain-cams.aspx" },
-  { name: "Copper Mountain", state: "Colorado", lat: 39.5022, lon: -106.1511, elev: 11000, cams: "https://www.coppercolorado.com/the-mountain/webcams/" },
-  { name: "Arapahoe Basin", state: "Colorado", lat: 39.6425, lon: -105.8719, elev: 11900, cams: "https://www.arapahoebasin.com/mountain-cams/" },
-  { name: "Loveland", state: "Colorado", lat: 39.6800, lon: -105.8979, elev: 11900, cams: "https://skiloveland.com/webcams/" },
-  { name: "Winter Park", state: "Colorado", lat: 39.8868, lon: -105.7625, elev: 10500, cams: "https://www.winterparkresort.com/the-mountain/mountain-cams" },
-  { name: "Steamboat", state: "Colorado", lat: 40.4572, lon: -106.8045, elev: 8700, cams: "https://www.steamboat.com/the-mountain/live-cams" },
-  { name: "Snowmass", state: "Colorado", lat: 39.2084, lon: -106.9490, elev: 10300, cams: "https://www.aspensnowmass.com/four-mountains/mountain-cams" },
-  { name: "Telluride", state: "Colorado", lat: 37.9375, lon: -107.8123, elev: 10900, cams: "https://www.tellurideskiresort.com/webcams/" },
+  { name: "Vail", state: "Colorado", lat: 39.6061, lon: -106.3550, elev: 9850,
+    cams: "https://www.vail.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+    report: "https://www.vail.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    snotel: ["842:CO:SNTL", "Vail Mountain", 10290, 1.6] },
+  { name: "Breckenridge", state: "Colorado", lat: 39.4808, lon: -106.0667, elev: 11300,
+    cams: "https://www.breckenridge.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+    report: "https://www.breckenridge.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    snotel: ["415:CO:SNTL", "Copper Mountain", 10500, 5.6] },
+  { name: "Keystone", state: "Colorado", lat: 39.6045, lon: -105.9440, elev: 10850,
+    cams: "https://www.keystoneresort.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+    report: "https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    snotel: ["505:CO:SNTL", "Grizzly Peak", 11110, 4.9] },
+  { name: "Copper Mountain", state: "Colorado", lat: 39.5022, lon: -106.1511, elev: 11000,
+    cams: "https://www.coppercolorado.com/the-mountain/webcams/",
+    report: "https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report/",
+    snotel: ["415:CO:SNTL", "Copper Mountain", 10500, 1.4] },
+  { name: "Arapahoe Basin", state: "Colorado", lat: 39.6425, lon: -105.8719, elev: 11900,
+    cams: "https://www.arapahoebasin.com/mountain-cams/",
+    report: "https://www.arapahoebasin.com/snow-report/",
+    snotel: ["505:CO:SNTL", "Grizzly Peak", 11110, 0.3] },
+  { name: "Loveland", state: "Colorado", lat: 39.6800, lon: -105.8979, elev: 11900,
+    cams: "https://skiloveland.com/webcams/",
+    report: "https://skiloveland.com/snow-report/",
+    snotel: ["602:CO:SNTL", "Loveland Basin", 11410, 0.5] },
+  { name: "Winter Park", state: "Colorado", lat: 39.8868, lon: -105.7625, elev: 10500,
+    cams: "https://www.winterparkresort.com/the-mountain/mountain-cams",
+    report: "https://www.winterparkresort.com/the-mountain/mountain-report",
+    snotel: ["1186:CO:SNTL", "Fool Creek", 11130, 5.7] },
+  { name: "Steamboat", state: "Colorado", lat: 40.4572, lon: -106.8045, elev: 8700,
+    cams: "https://www.steamboat.com/the-mountain/live-cams",
+    report: "https://www.steamboat.com/the-mountain/mountain-report",
+    snotel: ["457:CO:SNTL", "Dry Lake", 8240, 5.4] },
+  { name: "Snowmass", state: "Colorado", lat: 39.2084, lon: -106.9490, elev: 10300,
+    cams: "https://www.aspensnowmass.com/four-mountains/mountain-cams",
+    report: "https://www.aspensnowmass.com/four-mountains/snow-report",
+    snotel: ["669:CO:SNTL", "North Lost Trail", 9190, 13.8] },
+  { name: "Telluride", state: "Colorado", lat: 37.9375, lon: -107.8123, elev: 10900,
+    cams: "https://www.tellurideskiresort.com/webcams/",
+    report: "https://tellurideskiresort.com/snow-report/",
+    snotel: ["1344:CO:SNTL", "Alta Lakes", 11290, 3.8] },
   // Idaho
-  { name: "Sun Valley", state: "Idaho", lat: 43.6700, lon: -114.3900, elev: 7450, cams: "https://www.sunvalley.com/the-mountain/web-cams" },
-  { name: "Bogus Basin", state: "Idaho", lat: 43.7640, lon: -116.1010, elev: 6700, cams: "https://bogusbasin.org/your-mountain/conditions-webcams/" },
-  { name: "Brundage", state: "Idaho", lat: 45.0050, lon: -116.1550, elev: 6750, cams: "https://brundage.com/live-cams/" },
-  { name: "Tamarack", state: "Idaho", lat: 44.6710, lon: -116.1230, elev: 6300, cams: "https://tamarackidaho.com/about/webcams" },
-  { name: "Schweitzer", state: "Idaho", lat: 48.3678, lon: -116.6228, elev: 5200, cams: "https://www.schweitzer.com/mountain-info/webcam" },
+  { name: "Sun Valley", state: "Idaho", lat: 43.6700, lon: -114.3900, elev: 7450,
+    cams: "https://www.sunvalley.com/the-mountain/web-cams",
+    report: "https://www.sunvalley.com/the-mountain/mountain-report",
+    snotel: ["895:ID:SNTL", "Chocolate Gulch", 6310, 6.9] },
+  { name: "Bogus Basin", state: "Idaho", lat: 43.7640, lon: -116.1010, elev: 6700,
+    cams: "https://bogusbasin.org/your-mountain/conditions-webcams/",
+    report: "https://bogusbasin.org/your-mountain/conditions-webcams/",
+    snotel: ["978:ID:SNTL", "Bogus Basin", 6370, 0.2] },
+  { name: "Brundage", state: "Idaho", lat: 45.0050, lon: -116.1550, elev: 6750,
+    cams: "https://brundage.com/live-cams/",
+    report: "https://brundage.com/on-the-mountain/snow-report/",
+    snotel: ["370:ID:SNTL", "Brundage Reservoir", 6280, 2.9] },
+  { name: "Tamarack", state: "Idaho", lat: 44.6710, lon: -116.1230, elev: 6300,
+    cams: "https://tamarackidaho.com/about/webcams",
+    report: "https://tamarackidaho.com/the-mountain/snow-report",
+    snotel: ["782:ID:SNTL", "Puhi Flat", 6240, 9.2] },
+  { name: "Schweitzer", state: "Idaho", lat: 48.3678, lon: -116.6228, elev: 5200,
+    cams: "https://www.schweitzer.com/mountain-info/webcam",
+    report: "https://www.schweitzer.com/mountain-info/mountain-report",
+    snotel: ["738:ID:SNTL", "Schweitzer Basin", 6090, 0.9] },
   // California
-  { name: "Palisades Tahoe", state: "California", lat: 39.1970, lon: -120.2357, elev: 7600, cams: "https://www.palisadestahoe.com/mountain-information/webcams" },
-  { name: "Northstar", state: "California", lat: 39.2746, lon: -120.1210, elev: 7500, cams: "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/mountain-cams.aspx" },
-  { name: "Kirkwood", state: "California", lat: 38.6847, lon: -120.0654, elev: 8800, cams: "https://www.kirkwood.com/the-mountain/mountain-conditions/mountain-cams.aspx" },
-  { name: "Sugar Bowl", state: "California", lat: 39.3045, lon: -120.3337, elev: 7600, cams: "https://www.sugarbowl.com/webcams" },
+  { name: "Palisades Tahoe", state: "California", lat: 39.1970, lon: -120.2357, elev: 7600,
+    cams: "https://www.palisadestahoe.com/mountain-information/webcams",
+    report: "https://www.palisadestahoe.com/mountain-information/mountain-report",
+    snotel: ["784:CA:SNTL", "Palisades Tahoe", 8010, 1.7] },
+  { name: "Northstar", state: "California", lat: 39.2746, lon: -120.1210, elev: 7500,
+    cams: "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+    report: "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    snotel: ["834:CA:SNTL", "Truckee #2", 6500, 3.8] },
+  { name: "Kirkwood", state: "California", lat: 38.6847, lon: -120.0654, elev: 8800,
+    cams: "https://www.kirkwood.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+    report: "https://www.kirkwood.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    snotel: ["1067:CA:SNTL", "Carson Pass", 8360, 3.5] },
+  { name: "Sugar Bowl", state: "California", lat: 39.3045, lon: -120.3337, elev: 7600,
+    cams: "https://www.sugarbowl.com/webcams",
+    report: "https://www.sugarbowl.com/conditions",
+    snotel: ["428:CA:SNTL", "Central Sierra Snow Lab", 6890, 2.3] },
 ];
 
 const DAYS = 10;              // forecast length shown
@@ -46,7 +104,7 @@ async function fetchForecasts() {
     latitude: RESORTS.map(r => r.lat).join(","),
     longitude: RESORTS.map(r => r.lon).join(","),
     elevation: RESORTS.map(r => Math.round(r.elev * 0.3048)).join(","), // feet -> meters
-    hourly: "temperature_2m,shortwave_radiation,snowfall,rain,snow_depth",
+    hourly: "temperature_2m,apparent_temperature,shortwave_radiation,snowfall,rain,snow_depth",
     models: Object.keys(MODELS).join(","),
     temperature_unit: "fahrenheit",
     precipitation_unit: "inch",
@@ -99,7 +157,7 @@ function summarize(resort, data) {
     const depthFt = avgAt(h, "snow_depth", i);
     return {
       time: t,
-      temp,
+      feels: avgAt(h, "apparent_temperature", i),
       sun: temp != null ? temp + SUN_FACTOR * (sw || 0) : null,
       snow: avgAt(h, "snowfall", i) || 0,
       rain: avgAt(h, "rain", i) || 0,
@@ -115,7 +173,7 @@ function summarize(resort, data) {
 
   const days = dates.map(date => {
     const dayHours = hours.filter(x => x.time.startsWith(date));
-    const temps = dayHours.map(x => x.temp).filter(v => v != null);
+    const feels = dayHours.map(x => x.feels).filter(v => v != null);
     const suns = dayHours.map(x => x.sun).filter(v => v != null);
     const depths = dayHours.map(x => x.depthIn).filter(v => v != null);
     // Day's snow = 6pm the night before through 6pm that day (night + day).
@@ -127,7 +185,7 @@ function summarize(resort, data) {
     });
     return {
       date,
-      shadeHigh: temps.length ? Math.max(...temps) : null,
+      feelsHigh: feels.length ? Math.max(...feels) : null,
       sunHigh: suns.length ? Math.max(...suns) : null,
       snow: sum(i18 - 23, i18 + 1, "snow"),
       rain: sum(i18 - 23, i18 + 1, "rain"),
@@ -140,12 +198,49 @@ function summarize(resort, data) {
   const localNow = new Date(Date.now() + data.utc_offset_seconds * 1000).toISOString().slice(0, 13);
   let now = hours.findIndex(x => x.time.slice(0, 13) === localNow);
   if (now < 0) now = 24;
+  const depthNow = hours[now] ? hours[now].depthIn : null;
   const last24 = sum(now - 24, now, "snow");
   const next24 = sum(now, now + 24, "snow");
 
   const used = modelsWith(h, "temperature_2m").map(m => MODELS[m]);
 
-  return { ...resort, days, last24, next24, models: used, isPowder: next24 >= POWDER_IN };
+  return { ...resort, days, depthNow, last24, next24, models: used, isPowder: next24 >= POWDER_IN };
+}
+
+// ---------- Measured snow depth (SNOTEL) ----------
+
+// undefined = still loading, null = failed, otherwise { stationId: { date, value } }
+let snotelData;
+
+async function fetchSnotel() {
+  const ids = [...new Set(RESORTS.map(r => r.snotel[0]))].join(",");
+  const day = ms => new Date(ms).toISOString().slice(0, 10);
+  const params = new URLSearchParams({
+    stationTriplets: ids,
+    elements: "SNWD",
+    duration: "DAILY",
+    beginDate: day(Date.now() - 7 * 86400000),
+    endDate: day(Date.now() + 86400000),
+  });
+  const res = await fetch("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?" + params);
+  if (!res.ok) throw new Error("SNOTEL request failed (" + res.status + ")");
+  const out = {};
+  for (const station of await res.json()) {
+    const values = ((station.data && station.data[0] && station.data[0].values) || []).filter(v => v.value != null);
+    if (values.length) out[station.stationTriplet] = values[values.length - 1];
+  }
+  return out;
+}
+
+function measuredHTML(r) {
+  const [id, stationName, stationElev, miles] = r.snotel;
+  const where = `${stationName} SNOTEL · ${stationElev.toLocaleString()} ft · ${miles} mi away`;
+  const models = r.depthNow != null ? `<div class="m-models">Models now: ${Math.round(r.depthNow)}"</div>` : "";
+  if (snotelData === undefined) return `<div class="m-num">…</div><div><b>Measured snow depth</b><br><span class="m-where">Loading ${where}</span></div>`;
+  const reading = snotelData && snotelData[id];
+  if (!reading) return `<div class="m-num">–</div><div><b>Measured snow depth</b><br><span class="m-where">Unavailable right now (${where})</span>${models}</div>`;
+  const date = dateObj(reading.date).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return `<div class="m-num">${Math.round(reading.value)}"</div><div><b>Measured snow depth</b><br><span class="m-where">${where} · ${date}</span>${models}</div>`;
 }
 
 // ---------- Rendering ----------
@@ -212,7 +307,7 @@ function makeCard(r) {
     </div>
     <div class="highs">
       <div class="high sun"><div class="num">${fmtT(today.sunHigh)}</div><div class="lbl">Sun high</div></div>
-      <div class="high shade"><div class="num">${fmtT(today.shadeHigh)}</div><div class="lbl">Shade high</div></div>
+      <div class="high feels"><div class="num">${fmtT(today.feelsHigh)}</div><div class="lbl">Feels like</div></div>
     </div>
     <div class="snow">Next 24h: <b>${fmtIn(r.next24)}</b> · ${DAYS} days: <b>${fmtIn(total)}</b></div>`;
   card.addEventListener("click", () => openDetail(r));
@@ -348,7 +443,10 @@ function openDetail(r) {
   document.getElementById("d-name").textContent = r.name + ", " + r.state;
   document.getElementById("d-elev").textContent = "Forecast point " + r.elev.toLocaleString() + " ft";
   document.getElementById("d-cams").href = r.cams;
+  document.getElementById("d-report").href = r.report;
+  document.getElementById("d-measured").innerHTML = measuredHTML(r);
   document.getElementById("d-models").textContent = r.models.join(", ");
+  openResort = r;
   document.getElementById("d-summary").innerHTML = snowSummaryHTML(r);
   document.getElementById("d-quality").innerHTML = powderQualityHTML(r);
 
@@ -356,12 +454,12 @@ function openDetail(r) {
     <tr class="${inches(d) >= POWDER_IN ? "powder-day" : ""}">
       <td>${dayName(d.date)}</td>
       <td class="sun">${fmtT(d.sunHigh)}</td>
-      <td class="shade">${fmtT(d.shadeHigh)}</td>
+      <td class="feels">${fmtT(d.feelsHigh)}</td>
       <td>${inches(d)}"</td>
       <td>${fmtIn(d.depthEnd)}</td>
     </tr>`).join("");
   document.getElementById("d-table").innerHTML =
-    `<tr><th>Day</th><th>Sun high</th><th>Shade high</th><th>New snow</th><th>Snow depth</th></tr>${rows}`;
+    `<tr><th>Day</th><th>Sun high</th><th>Feels like high</th><th>New snow</th><th>Snow depth</th></tr>${rows}`;
 
   document.getElementById("detail").showModal();
   drawChart(r);
@@ -370,17 +468,26 @@ function openDetail(r) {
 function drawChart(r) {
   if (chart) chart.destroy();
   if (typeof Chart === "undefined") return; // chart library failed to load
+  const datasets = [
+    { label: "Models (in)", data: r.days.map(d => d.depthEnd), borderColor: "#5aa9ff", backgroundColor: "rgba(90,169,255,0.15)", fill: true, tension: 0.3 },
+  ];
+  // Latest SNOTEL reading, drawn as one marker on the first day for comparison
+  const reading = snotelData && snotelData[r.snotel[0]];
+  if (reading) {
+    const date = dateObj(reading.date).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    datasets.push({
+      label: `Measured, ${r.snotel[1]} SNOTEL (${date})`,
+      data: r.days.map((d, i) => (i === 0 ? reading.value : null)),
+      showLine: false, pointStyle: "rectRot", pointRadius: 8, pointHoverRadius: 9,
+      borderColor: "#f26b1d", backgroundColor: "#f26b1d",
+    });
+  }
   chart = new Chart(document.getElementById("d-chart"), {
     type: "line",
-    data: {
-      labels: r.days.map(d => dayName(d.date)),
-      datasets: [
-        { label: "Snow depth (in)", data: r.days.map(d => d.depthEnd), borderColor: "#5aa9ff", backgroundColor: "rgba(90,169,255,0.15)", fill: true, tension: 0.3 },
-      ],
-    },
+    data: { labels: r.days.map(d => dayName(d.date)), datasets },
     options: {
       maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      plugins: { legend: { labels: { color: "#cfcfcf", usePointStyle: true } } },
       scales: {
         x: { ticks: { color: "#9a9a9a" }, grid: { color: "#2c2c2c" } },
         y: { beginAtZero: true, title: { display: true, text: "Inches", color: "#9a9a9a" }, ticks: { color: "#9a9a9a" }, grid: { color: "#2c2c2c" } },
@@ -392,6 +499,22 @@ function drawChart(r) {
 // ---------- Start ----------
 
 document.getElementById("d-close").addEventListener("click", () => document.getElementById("detail").close());
+
+let openResort = null; // resort shown in the detail panel
+
+// SNOTEL loads on its own so a slow or failed request never holds up the forecast.
+function loadSnotel() {
+  fetchSnotel()
+    .then(data => { snotelData = data; })
+    .catch(() => { snotelData = null; })
+    .then(() => {
+      // Refresh the detail panel if it's open while the readings arrive
+      if (openResort && document.getElementById("detail").open) {
+        document.getElementById("d-measured").innerHTML = measuredHTML(openResort);
+        drawChart(openResort);
+      }
+    });
+}
 
 async function load() {
   try {
@@ -409,4 +532,5 @@ async function load() {
   }
 }
 
+loadSnotel();
 load();

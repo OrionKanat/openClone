@@ -18,9 +18,10 @@
   <main id="resorts"></main>
 
   <p class="footnote">
-    Shade high = forecast air temperature. Sun high = a rough estimate of how warm it feels in direct sun
-    (air temp + 0.025 × solar radiation). Data: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
-    (NOAA GFS, ECMWF, DWD ICON, Environment Canada GEM).
+    Feels like = forecast "feels like" high, including wind chill. Sun high = a rough estimate of how warm it feels in direct sun
+    (air temp + 0.025 × solar radiation). Forecast data: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
+    (NOAA GFS, ECMWF, DWD ICON, Environment Canada GEM). Measured snow depth:
+    <a href="https://www.nrcs.usda.gov/resources/data-and-reports/snow-and-water-interactive-map" target="_blank" rel="noopener">USDA SNOTEL</a>.
   </p>
 
   <dialog id="detail">
@@ -29,7 +30,11 @@
       <button id="d-close" class="close" aria-label="Close">×</button>
     </div>
     <p id="d-elev" class="elev"></p>
-    <a id="d-cams" class="cams" target="_blank" rel="noopener">View webcams ↗</a>
+    <div class="links">
+      <a id="d-cams" class="cams" target="_blank" rel="noopener">View webcams ↗</a>
+      <a id="d-report" class="cams" target="_blank" rel="noopener">Official snow report ↗</a>
+    </div>
+    <div id="d-measured" class="measured"></div>
 
     <h3>Snow Summary</h3>
     <div id="d-summary" class="panel ss"></div>
@@ -43,7 +48,7 @@
 
     <h3>Snow Depth</h3>
     <div class="chart-box"><canvas id="d-chart"></canvas></div>
-    <p class="note">Daily snow = 6pm the night before to 6pm that day. Snow depth is the models' estimate, not the resort's reported base. Models used: <span id="d-models"></span>.</p>
+    <p class="note">Daily snow = 6pm the night before to 6pm that day. The line is the models' estimate. The marker is the latest measured reading from a nearby SNOTEL snow station; a station measures one spot, so it won't exactly match the resort's reported base (see the official snow report for that). Models used: <span id="d-models"></span>.</p>
   </dialog>
 
   <script src="app.js"></script>
