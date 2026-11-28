@@ -85,7 +85,7 @@ function modelsWith(block, variable) {
 function powderQuality(snow24) {
   if (snow24 >= 6) return { band: "deep", height: 2 / 3 + Math.min((snow24 - 6) / 6, 1) / 3 };
   if (snow24 >= 3) return { band: "light", height: 1 / 3 + ((snow24 - 3) / 3) / 3 };
-  return { band: "okay", height: 0.06 + (snow24 / 3) * (1 / 3 - 0.06) };
+  return { band: "okay", height: (snow24 / 3) / 3 };
 }
 
 // Turn one Open-Meteo location result into what the page needs.
@@ -170,56 +170,139 @@ function renderPowder(list) {
   }
 }
 
+// ---------- Favorites (saved in this browser only) ----------
+
+const FAV_KEY = "snowForecastFavorites";
+function loadFavorites() {
+  try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY)) || []); } catch { return new Set(); }
+}
+function saveFavorites() {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify([...favorites])); } catch { /* storage blocked: favorites last until reload */ }
+}
+let favorites = loadFavorites();
+let resortList = [];
+
+function toggleFavorite(name) {
+  if (favorites.has(name)) favorites.delete(name); else favorites.add(name);
+  saveFavorites();
+  renderCards(resortList);
+}
+
+// ---------- Home page cards ----------
+
+function makeCard(r) {
+  const today = r.days[0];
+  const total = r.days.reduce((s, x) => s + x.snow, 0);
+  const fav = favorites.has(r.name);
+  const card = document.createElement("div");
+  card.className = "card" + (r.isPowder ? " powder-card" : "");
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.innerHTML = `
+    <div class="card-top">
+      <span class="card-name">${r.name}</span>
+      <span class="card-tags">
+        ${r.isPowder ? '<span class="badge">POWDER</span>' : ""}
+        <button class="star${fav ? " on" : ""}" aria-pressed="${fav}" aria-label="${fav ? "Remove from" : "Add to"} favorites">${fav ? "★" : "☆"}</button>
+      </span>
+    </div>
+    <div class="mini">
+      <div class="ss-cols">${snowBarsHTML(r, snowScale(r.days.map(inches)).top, 28)}</div>
+      <div class="ss-cols">${dayLabelsHTML(r, true)}</div>
+    </div>
+    <div class="highs">
+      <div class="high sun"><div class="num">${fmtT(today.sunHigh)}</div><div class="lbl">Sun high</div></div>
+      <div class="high shade"><div class="num">${fmtT(today.shadeHigh)}</div><div class="lbl">Shade high</div></div>
+    </div>
+    <div class="snow">Next 24h: <b>${fmtIn(r.next24)}</b> · ${DAYS} days: <b>${fmtIn(total)}</b></div>`;
+  card.addEventListener("click", () => openDetail(r));
+  card.addEventListener("keydown", e => { if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDetail(r); } });
+  card.querySelector(".star").addEventListener("click", e => { e.stopPropagation(); toggleFavorite(r.name); });
+  return card;
+}
+
+function gridOf(resorts) {
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  resorts.forEach(r => grid.appendChild(makeCard(r)));
+  return grid;
+}
+
 function renderCards(list) {
   const main = document.getElementById("resorts");
+  const oldDropdown = document.getElementById("others");
+  const wasOpen = oldDropdown ? oldDropdown.open : null;
   main.innerHTML = "";
-  for (const state of ["Colorado", "Idaho", "California"]) {
-    const section = document.createElement("section");
-    section.className = "state";
-    section.innerHTML = `<h2>${state}</h2><div class="grid"></div>`;
-    const grid = section.querySelector(".grid");
 
-    for (const r of list.filter(x => x.state === state)) {
-      const today = r.days[0];
-      const total = r.days.reduce((s, x) => s + x.snow, 0);
-      const card = document.createElement("button");
-      card.className = "card" + (r.isPowder ? " powder-card" : "");
-      card.innerHTML = `
-        <div class="card-top">
-          <span class="card-name">${r.name}</span>
-          ${r.isPowder ? '<span class="badge">POWDER</span>' : ""}
-        </div>
-        <div class="highs">
-          <div class="high sun"><div class="num">${fmtT(today.sunHigh)}</div><div class="lbl">Sun high</div></div>
-          <div class="high shade"><div class="num">${fmtT(today.shadeHigh)}</div><div class="lbl">Shade high</div></div>
-        </div>
-        <div class="snow">Next 24h: <b>${fmtIn(r.next24)}</b> · ${DAYS} days: <b>${fmtIn(total)}</b></div>`;
-      card.addEventListener("click", () => openDetail(r));
-      grid.appendChild(card);
+  const favs = list.filter(r => favorites.has(r.name));
+  const others = list.filter(r => !favorites.has(r.name));
+
+  // Favorites section
+  const favSection = document.createElement("section");
+  favSection.className = "state";
+  favSection.innerHTML = "<h2>Favorites</h2>";
+  if (favs.length) favSection.appendChild(gridOf(favs));
+  else favSection.insertAdjacentHTML("beforeend", '<p class="hint">Tap ☆ on a resort to add it to your favorites. Everything else stays in the list below.</p>');
+  main.appendChild(favSection);
+
+  // Everything else, collapsed into a dropdown, grouped by state
+  if (others.length) {
+    const powderCount = others.filter(r => r.isPowder).length;
+    const dropdown = document.createElement("details");
+    dropdown.id = "others";
+    dropdown.open = wasOpen ?? favs.length === 0;
+    dropdown.innerHTML = `<summary>${favs.length ? "Other resorts" : "All resorts"} (${others.length})${powderCount ? ` · <span class="deep">${powderCount} powder</span>` : ""}</summary>`;
+    for (const state of ["Colorado", "Idaho", "California"]) {
+      const inState = others.filter(r => r.state === state);
+      if (!inState.length) continue;
+      const section = document.createElement("section");
+      section.className = "state";
+      section.innerHTML = `<h2>${state}</h2>`;
+      section.appendChild(gridOf(inState));
+      dropdown.appendChild(section);
     }
-    main.appendChild(section);
+    main.appendChild(dropdown);
   }
 }
 
 // Weekday letter + date number under each day column
-function dayLabelsHTML(r) {
+function dayLabelsHTML(r, letterOnly = false) {
   return r.days.map(d => {
     const dt = dateObj(d.date);
     const weekend = dt.getDay() === 0 || dt.getDay() === 6;
     const letter = dt.toLocaleDateString(undefined, { weekday: "narrow" });
-    return `<div class="day-lbl${weekend ? " weekend" : ""}"><span>${letter}</span><span>${dt.getDate()}</span></div>`;
+    return `<div class="day-lbl${weekend ? " weekend" : ""}"><span>${letter}</span>${letterOnly ? "" : `<span>${dt.getDate()}</span>`}</div>`;
   }).join("");
 }
 
-function snowSummaryHTML(r) {
-  const amounts = r.days.map(inches);
-  const max = Math.max(6, ...amounts);
-  const bars = r.days.map((d, i) => {
-    const amt = amounts[i];
+// Top of the snow bar scale: 3 even steps that cover the biggest day (min 6").
+// e.g. max 5 -> 0/2/4/6, max 11 -> 0/4/8/12, max 25 -> 0/10/20/30
+function snowScale(amounts) {
+  const step = Math.max(2, Math.ceil(Math.max(...amounts) / 6) * 2);
+  return { step, top: step * 3 };
+}
+
+// 10 snow bars with whole-inch values above them. barPx = height of the top of the scale.
+function snowBarsHTML(r, top, barPx) {
+  return r.days.map(d => {
+    const amt = inches(d);
     const cls = amt < 1 ? "none" : isMixed(d) ? "mixed" : amt >= POWDER_IN ? "deep" : "light";
-    const height = amt < 1 ? 2 : Math.max(4, (amt / max) * 64);
+    const height = amt < 1 ? 2 : Math.max(3, Math.min(amt / top, 1) * barPx);
     return `<div class="ss-col"><span class="ss-val ${cls}">${amt < 1 ? "" : amt}</span><div class="ss-bar ${cls}" style="height:${height}px"></div></div>`;
   }).join("");
+}
+
+// Y-axis tick: label + short tick line, centered on `bottom` (any CSS length).
+const tickHTML = (label, bottom) => `<div class="tick" style="bottom:${bottom}"><span>${label}</span></div>`;
+
+const SS_BAR_PX = 64; // height of the top tick in the Snow Summary
+
+function snowSummaryHTML(r) {
+  const amounts = r.days.map(inches);
+  const { step, top } = snowScale(amounts);
+  const levels = [0, step, step * 2, top];
+  const ticks = levels.map(v => tickHTML(v + '"', (v / top) * SS_BAR_PX + "px")).join("");
+  const grid = levels.slice(1).map(v => `<div class="gridline" style="bottom:${(v / top) * SS_BAR_PX}px"></div>`).join("");
   const total1 = amounts.slice(0, 5).reduce((a, b) => a + b, 0);
   const total2 = amounts.slice(5, 10).reduce((a, b) => a + b, 0);
   return `
@@ -229,11 +312,14 @@ function snowSummaryHTML(r) {
       <div class="ss-last-sub">Modeled</div>
     </div>
     <div class="ss-main">
+      <div></div>
       <div class="ss-groups">
         <div class="ss-group" style="grid-column:1 / 6"><span>Next 1-5 Days</span><b class="${total1 >= POWDER_IN ? "deep" : "light"}">${total1}"</b></div>
         <div class="ss-group" style="grid-column:6 / 11"><span>Next 6-10 Days</span><b class="${total2 >= POWDER_IN ? "deep" : "light"}">${total2}"</b></div>
       </div>
-      <div class="ss-cols">${bars}</div>
+      <div class="y-axis ss-axis">${ticks}</div>
+      <div class="ss-plot">${grid}<div class="ss-cols">${snowBarsHTML(r, top, SS_BAR_PX)}</div></div>
+      <div></div>
       <div class="ss-cols">${dayLabelsHTML(r)}</div>
     </div>`;
 }
@@ -243,14 +329,18 @@ function powderQualityHTML(r) {
     `<div class="pq-col">${d.quality.map(q =>
       `<div class="pq-bar ${q.band}" style="height:${(q.height * 100).toFixed(1)}%"></div>`).join("")}</div>`
   ).join("");
+  // Band edges: 0" bottom, 3" Okay/Good, 6" Good/Excellent, 12" top
+  const ticks = [[0, 0], [3, 1 / 3], [6, 2 / 3], [12, 1]]
+    .map(([inch, pos]) => tickHTML(inch + '"', (pos * 100).toFixed(2) + "%")).join("");
   return `
     <div class="pq-legend">
       <div><i class="dot deep"></i>Excellent</div>
       <div><i class="dot light"></i>Good</div>
       <div><i class="dot okay"></i>Okay</div>
     </div>
+    <div class="y-axis pq-axis">${ticks}</div>
     <div class="pq-area"><div class="ss-cols pq-cols">${cols}</div></div>
-    <div></div>
+    <div></div><div></div>
     <div class="ss-cols">${dayLabelsHTML(r)}</div>`;
 }
 
@@ -306,9 +396,9 @@ document.getElementById("d-close").addEventListener("click", () => document.getE
 async function load() {
   try {
     const results = await fetchForecasts();
-    const list = RESORTS.map((r, i) => summarize(r, results[i]));
-    renderPowder(list);
-    renderCards(list);
+    resortList = RESORTS.map((r, i) => summarize(r, results[i]));
+    renderPowder(resortList);
+    renderCards(resortList);
     document.getElementById("updated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   } catch (err) {
     document.getElementById("powder").className = "powder";

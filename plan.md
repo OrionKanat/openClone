@@ -58,6 +58,11 @@ Forecast length is **10 days** (today plus 9), and one extra past day is fetched
   - 6"+ → **Excellent** (orange, top band).
 - Bar height rises within each band as snow increases. Dashed lines separate the bands, and there's a legend on the left.
 
+**Y-axis ticks:** both bar charts have a y-axis with tick marks and labels.
+- Snow Summary: inches, in 3 even steps from 0 (e.g. 0/2/4/6 or 0/4/8/12), with faint gridlines behind the bars.
+- Powder Quality: the fresh-snow cutoffs at the band edges, 0" / 3" / 6" / 12".
+  The Okay band now starts at 0, so the ticks line up exactly. Zero-snow bars still show as a small stub.
+
 **Snow depth:** a small Chart.js line chart of modeled snow depth at the end of each day. The page notes that this is the models' estimate, not the resort's reported base.
 
 No OpenSnow name, logo or branding is used.
@@ -68,7 +73,15 @@ No OpenSnow name, logo or branding is used.
 - The 10-day table also highlights any single day with 6"+.
 - If no resort qualifies, the banner says so.
 
-### 4. Clicking a resort opens its details and webcams
+### 4. Home page: 10-day strip and favorites
+- Each resort card shows a **mini 10-day snow strip** right under the resort name.
+  It uses the same bars, colors and amounts as the Snow Summary, plus a weekday letter under each bar.
+- Each card has a **☆ button** to favorite it (★ when on). Favorites are saved in the visitor's own browser (`localStorage`), so they're per device and there are no accounts.
+- The home page shows a **Favorites** section first. All other resorts sit in a collapsible **dropdown**, still grouped by state; its label shows how many resorts it holds and how many have powder.
+- With no favorites saved, the dropdown starts open, and a hint explains the ☆ button.
+- The powder banner always covers every resort, favorite or not.
+
+### 5. Clicking a resort opens its details and webcams
 - Clicking a card opens a detail panel with the Snow Summary strip, Powder Quality chart, 10-day table, snow depth chart, and a **"View webcams"** button.
 - Most resorts block their cams from being embedded in other sites, so the button opens the resort's official webcam page in a new tab.
   Embedding them would be complex and unreliable, so the app doesn't try.
@@ -81,10 +94,10 @@ No OpenSnow name, logo or branding is used.
 - **California:** Palisades Tahoe, Northstar, Kirkwood, Sugar Bowl
   (Mammoth is left out because no working webcam link could be confirmed. Add it to `RESORTS` in `app.js` once a link is found.)
 
-Cards are grouped by state.
+Cards are grouped by state (in the dropdown of non-favorites).
 
 ## Out of scope (to keep it simple)
-Accounts, saved favorites, maps, forecaster write-ups, push alerts, a backend, and embedded cam video.
+Accounts, favorites that sync across devices, maps, forecaster write-ups, push alerts, a backend, and embedded cam video.
 
 ## How to run
 Open `index.html` in a browser. It needs an internet connection for the forecast data and Chart.js.
@@ -98,3 +111,7 @@ Open `index.html` in a browser. It needs an internet connection for the forecast
 - [x] Layout works at phone width (375px, no sideways scrolling)
 - [x] Snow Summary shows 10 days with bracket totals, correct colors (orange 6"+, blue, purple mix, gray line for 0) and bold weekends
 - [x] Powder Quality shows 3 bars per day in the right band; the table, depth chart and Snow Summary agree; no console errors
+- [x] Both bar charts have y-axis ticks that line up with the bars (Steamboat's 11" bar ends just below the 12" tick)
+- [x] Each home card shows the 10-day strip under the resort name
+- [x] Starring a resort moves it to Favorites without opening the detail view; favorites survive a reload; the dropdown holds the rest, starts open with no favorites, and stays closed once closed
+- [x] Phone width still fits with no sideways scrolling

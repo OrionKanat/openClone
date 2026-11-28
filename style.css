@@ -46,7 +46,29 @@ main { max-width: 1100px; margin: 0 auto; }
 }
 .card:hover { border-color: #4a4a4a; }
 .card.powder-card { border-color: var(--orange); }
+.card:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card-tags { display: flex; align-items: center; gap: 6px; }
+.star {
+  background: none; border: none; cursor: pointer; padding: 0 2px;
+  font-size: 22px; line-height: 1; color: var(--muted);
+}
+.star.on { color: #ffd34d; }
+.star:hover { color: #ffd34d; }
+
+/* Mini 10-day strip on cards */
+.mini { margin: 8px 0 4px; }
+.mini .ss-col { height: 42px; }
+.mini .ss-val { font-size: 10px; min-height: 13px; }
+.mini .day-lbl { font-size: 10px; padding-top: 2px; }
+
+/* Favorites + dropdown */
+.hint { color: var(--muted); font-size: 14px; margin: 0; }
+details#others { margin-top: 20px; }
+details#others > summary {
+  cursor: pointer; font-size: 17px; font-weight: 700; padding: 12px 14px;
+  background: var(--panel); border-radius: 10px; list-style-position: inside;
+}
 .card-name { font-weight: 700; font-size: 16px; }
 .badge { background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
 .highs { display: flex; gap: 18px; margin: 10px 0; }
@@ -91,6 +113,25 @@ h3 { font-size: 17px; margin: 20px 0 8px; }
 .ss-last-lbl { font-size: 11px; font-weight: 700; }
 .ss-big { font-size: 30px; font-weight: 800; }
 .ss-last-sub { font-size: 10px; color: var(--muted); }
+.ss-main { display: grid; grid-template-columns: 28px 1fr; gap: 0 4px; }
+.ss-plot { position: relative; }
+.ss-plot .ss-cols { position: relative; }
+.gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed #3a3a3a; }
+
+/* Y-axis: vertical line + ticks with labels */
+.y-axis { position: relative; }
+.y-axis::before { content: ""; position: absolute; right: 0; bottom: 0; width: 1px; background: #666; }
+.ss-axis { height: 86px; }
+.ss-axis::before { height: 64px; }
+.pq-axis { height: 96px; }
+.pq-axis::before { height: 100%; }
+.tick {
+  position: absolute; right: 0; transform: translateY(50%);
+  display: flex; align-items: center; gap: 2px;
+  font-size: 10px; color: var(--muted); white-space: nowrap;
+}
+.tick::after { content: ""; width: 5px; height: 1px; background: #888; }
+
 .ss-groups { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0 6px; margin-bottom: 4px; }
 .ss-group {
   display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #cfcfcf;
@@ -114,7 +155,7 @@ h3 { font-size: 17px; margin: 20px 0 8px; }
 .ss-bar.mixed { background: var(--purple); }
 
 /* Powder Quality */
-.pq { display: grid; grid-template-columns: 78px 1fr; gap: 0 10px; }
+.pq { display: grid; grid-template-columns: 78px 28px 1fr; gap: 0 4px; }
 .pq-legend { display: flex; flex-direction: column; justify-content: space-around; height: 96px; font-size: 13px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .dot.deep { background: var(--orange); }
@@ -128,7 +169,7 @@ h3 { font-size: 17px; margin: 20px 0 8px; }
 }
 .pq-cols { height: 100%; }
 .pq-col { display: flex; justify-content: center; align-items: flex-end; gap: 2px; height: 100%; }
-.pq-bar { width: 4px; border-radius: 2px 2px 0 0; }
+.pq-bar { width: 4px; min-height: 4px; border-radius: 2px 2px 0 0; }
 .pq-bar.deep { background: linear-gradient(to bottom, var(--orange) 40%, rgba(242, 107, 29, 0.1)); }
 .pq-bar.light { background: linear-gradient(to bottom, var(--blue) 40%, rgba(61, 139, 253, 0.1)); }
 .pq-bar.okay { background: linear-gradient(to bottom, var(--gray) 40%, rgba(138, 138, 138, 0.15)); }
@@ -144,7 +185,10 @@ tr.powder-day td { background: rgba(242, 107, 29, 0.18); }
 
 @media (max-width: 480px) {
   dialog { padding: 12px; }
-  .ss, .pq { grid-template-columns: 58px 1fr; gap: 0 6px; padding: 8px; }
+  .ss { grid-template-columns: 54px 1fr; gap: 0 4px; padding: 8px; }
+  .pq { grid-template-columns: 54px 24px 1fr; gap: 0 2px; padding: 8px; }
+  .ss-main { grid-template-columns: 24px 1fr; gap: 0 2px; }
+  .tick { font-size: 9px; }
   .ss-big { font-size: 22px; }
   .ss-group { font-size: 9px; }
   .ss-val, .day-lbl { font-size: 10px; }
